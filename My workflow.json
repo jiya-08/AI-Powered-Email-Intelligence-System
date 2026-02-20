@@ -1,0 +1,318 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "40f13356-1d03-4c08-834c-74328a6e418f",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "filters": {
+          "labelIds": [
+            "UNREAD"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "54d95c6d-732e-4394-8d35-f23d6edbd3dc",
+      "name": "gmails aii mails",
+      "webhookId": "9282fb9c-8db0-4a93-a118-b16e9f7d9a84",
+      "alwaysOutputData": false,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7qN9g5Z9KD2yQ9yE",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $json.threadId }}",
+        "simple": false,
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "f7a109a2-6cb9-424f-8e02-a22b1b4ca2df",
+      "name": "gmail all details",
+      "webhookId": "107ce0f8-8dd7-4b74-a92e-0d4e105e41d9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "51o8zm4YjYD2F76W",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=I want you to draft an email reply in a very Professional way. some things to know i am right now not open for promotion or collaboration but i am open for meeting as well.\ni want you to reply on this email : {{ $json.text }}\ni want you to draft the reply and give me only the body i don't want you to give me any subject line or anything just give me the body text.\nMy name is Jiya Joshi.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "9165da5f-34ca-4bcd-bdcb-13902fddedd4",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appUpi9kJY8jQLKbF",
+          "mode": "list",
+          "cachedResultName": "Test",
+          "cachedResultUrl": "https://airtable.com/appUpi9kJY8jQLKbF"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblWQJSiZGzYAZE02",
+          "mode": "list",
+          "cachedResultName": "table1",
+          "cachedResultUrl": "https://airtable.com/appUpi9kJY8jQLKbF/tblWQJSiZGzYAZE02"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sender Name": "={{ $('gmail all details').item.json.from.value[0].name }}",
+            "From Email": "={{ $('gmail all details').item.json.from.value[0].address }}",
+            "Email Body": "={{ $('gmail all details').item.json.text }}",
+            "Body Draft Reply": "={{ $json.output }}",
+            "Thread ID": "={{ $('gmail all details').item.json.threadId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Sender Name",
+              "displayName": "Sender Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "From Email",
+              "displayName": "From Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email Body",
+              "displayName": "Email Body",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Body Draft Reply",
+              "displayName": "Body Draft Reply",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Thread ID",
+              "displayName": "Thread ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        976,
+        0
+      ],
+      "id": "0225cd83-e6c5-43e9-9b89-1c669484df2d",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "lVxgw0yxde9ytnEX",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        496,
+        208
+      ],
+      "id": "966ccb56-2a9e-495d-86cf-ab10618c1e35",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "akp5JD3tvnCWADa4",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $json.fields['Thread ID'] }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1184,
+        0
+      ],
+      "id": "980e3674-ab14-464e-8f20-53d599058bfe",
+      "name": "Mark a message as read",
+      "webhookId": "0f165f13-c60f-4029-b4bc-e087289abb46",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "51o8zm4YjYD2F76W",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "gmails aii mails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "gmails aii mails": {
+      "main": [
+        [
+          {
+            "node": "gmail all details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "gmail all details": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "Mark a message as read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "dd34e347-80df-43d3-a650-608a63097db4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4e505a9663e96172fd69673458aed97a7b26e983216d2f125647505aa69fe436"
+  },
+  "id": "GwGXnKXJXYrpyZkS",
+  "tags": []
+}
